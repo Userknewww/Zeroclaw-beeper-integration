@@ -1,0 +1,23 @@
+# DO NOT APPLY THIS PATCH UNTIL THE MCP SCHEMA IS PROVEN ON YOUR VPS
+#
+# Run docs/MCP_SCHEMA_DISCOVERY.md first. Confirm the exact struct/keys for [mcp]
+# and servers (transport, url, headers, token_env, etc.) from the installed
+# zeroclaw binary and from /root/apps/zeroclaw source. Only then edit config.toml.
+#
+# This block is an EXAMPLE only. Field names or transport values may not match
+# your build. Using it blindly can cause "expected a sequence", "duplicate key",
+# or "transport=stdio requires non-empty command" again.
+#
+# When you have the proven schema:
+# - If token_env is supported for HTTP, use it; do not put the token in config.
+# - If not, use a placeholder here and the refresh script to inject the token
+#   (script must not echo or log the token).
+# - Never paste env file contents or Authorization header values.
+#
+# --- example TOML (do not copy until schema is proven) ---
+# [mcp]
+# enabled = true
+# servers = [
+#   { name = "beeper", transport = "http", url = "http://100.75.181.107:23373/v0/mcp", headers = { Accept = "application/json, text/event-stream", Authorization = "Bearer BEEPER_TOKEN_PLACEHOLDER" } }
+# ]
+# --- end example ---
