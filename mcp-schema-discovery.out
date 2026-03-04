@@ -1,0 +1,460 @@
+=== 1. zeroclaw --help ===
+The fastest, smallest AI assistant.
+
+Usage: zeroclaw [OPTIONS] <COMMAND>
+
+Commands:
+  onboard          Initialize your workspace and configuration
+  agent            Start the AI agent loop
+  gateway          Start the gateway server (webhooks, websockets)
+  daemon           Start long-running autonomous runtime (gateway + channels + heartbeat + scheduler)
+  service          Manage OS service lifecycle (launchd/systemd user service)
+  doctor           Run diagnostics for daemon/scheduler/channel freshness
+  status           Show system status (full details)
+  update           Self-update ZeroClaw to the latest version
+  estop            Engage, inspect, and resume emergency-stop states
+  cron             Configure and manage scheduled tasks
+  models           Manage provider model catalogs
+  providers        List supported AI providers
+  providers-quota  Show provider quota and rate limit status
+  channel          Manage channels (telegram, discord, slack, github)
+  integrations     Browse 50+ integrations
+  skill            Manage skills (user-defined capabilities)
+  migrate          Migrate data from other agent runtimes
+  auth             Manage provider subscription authentication profiles
+  hardware         Discover and introspect USB hardware
+  peripheral       Manage hardware peripherals (STM32, RPi GPIO, etc.)
+  memory           Manage agent memory (list, get, stats, clear)
+  config           Manage configuration
+  completions      Generate shell completion script to stdout
+  help             Print this message or the help of the given subcommand(s)
+
+Options:
+      --config-dir <CONFIG_DIR>  
+  -h, --help                     Print help
+  -V, --version                  Print version
+
+=== 2. zeroclaw config --help ===
+Manage ZeroClaw configuration.
+
+Inspect, query, and modify configuration settings.
+
+Examples:
+  zeroclaw config show                        # show effective config (secrets masked)
+  zeroclaw config get gateway.port            # query a specific value by dot-path
+  zeroclaw config set gateway.port 8080       # update a value and save to config.toml
+  zeroclaw config schema                      # print full JSON Schema to stdout
+
+Usage: zeroclaw config [OPTIONS] <COMMAND>
+
+Commands:
+  show    Show the current effective configuration (secrets masked)
+  get     Get a specific configuration value by dot-path (e.g. "gateway.port")
+  set     Set a configuration value and save to config.toml
+  schema  Dump the full configuration JSON Schema to stdout
+  help    Print this message or the help of the given subcommand(s)
+
+Options:
+      --config-dir <CONFIG_DIR>
+          
+
+  -h, --help
+          Print help (see a summary with '-h')
+
+=== 3. zeroclaw doctor --help ===
+Run diagnostics for daemon/scheduler/channel freshness
+
+Usage: zeroclaw doctor [OPTIONS] [COMMAND]
+
+Commands:
+  models  Probe model catalogs across providers and report availability
+  traces  Query runtime trace events (tool diagnostics and model replies)
+  help    Print this message or the help of the given subcommand(s)
+
+Options:
+      --config-dir <CONFIG_DIR>  
+  -h, --help                     Print help
+
+=== 4. zeroclaw version ===
+zeroclaw 0.1.8 (3141e9a5)
+
+=== 5. zeroclaw config validate (exit code only; no config dump) ===
+error: unrecognized subcommand 'validate'
+
+Usage: zeroclaw config [OPTIONS] <COMMAND>
+
+For more information, try '--help'.
+
+=== 6. grep MCP/mcp/Mcp in .rs ===
+/root/apps/zeroclaw/src/onboard/wizard.rs:237:        mcp: crate::config::schema::McpConfig::default(),
+/root/apps/zeroclaw/src/onboard/wizard.rs:753:        mcp: crate::config::schema::McpConfig::default(),
+/root/apps/zeroclaw/src/onboard/wizard.rs:3235:            "Osaurus — unified AI edge runtime (local MLX + cloud proxy + MCP)",
+/root/apps/zeroclaw/src/tools/mcp_protocol.rs:1://! MCP (Model Context Protocol) JSON-RPC 2.0 protocol types.
+/root/apps/zeroclaw/src/tools/mcp_protocol.rs:3://! Adapted from ops-mcp-server/src/protocol.rs for client use.
+/root/apps/zeroclaw/src/tools/mcp_protocol.rs:10:pub const MCP_PROTOCOL_VERSION: &str = "2024-11-05";
+/root/apps/zeroclaw/src/tools/mcp_protocol.rs:19:/// Outbound JSON-RPC request (client → MCP server).
+/root/apps/zeroclaw/src/tools/mcp_protocol.rs:53:/// Inbound JSON-RPC response (MCP server → client).
+/root/apps/zeroclaw/src/tools/mcp_protocol.rs:74:/// A tool advertised by an MCP server (from `tools/list` response).
+/root/apps/zeroclaw/src/tools/mcp_protocol.rs:76:pub struct McpToolDef {
+/root/apps/zeroclaw/src/tools/mcp_protocol.rs:86:pub struct McpToolsListResult {
+/root/apps/zeroclaw/src/tools/mcp_protocol.rs:87:    pub tools: Vec<McpToolDef>,
+/root/apps/zeroclaw/src/tools/mcp_protocol.rs:122:        let def: McpToolDef = serde_json::from_str(json).unwrap();
+/root/apps/zeroclaw/src/tools/mcp_client.rs:1://! MCP (Model Context Protocol) client — connects to external tool servers.
+/root/apps/zeroclaw/src/tools/mcp_client.rs:14:use crate::config::schema::McpServerConfig;
+/root/apps/zeroclaw/src/tools/mcp_client.rs:15:use crate::tools::mcp_protocol::{
+/root/apps/zeroclaw/src/tools/mcp_client.rs:16:    JsonRpcRequest, McpToolDef, McpToolsListResult, MCP_PROTOCOL_VERSION,
+/root/apps/zeroclaw/src/tools/mcp_client.rs:18:use crate::tools::mcp_transport::{create_transport, McpTransportConn};
+/root/apps/zeroclaw/src/tools/mcp_client.rs:20:/// Timeout for receiving a response from an MCP server during init/list.
+/root/apps/zeroclaw/src/tools/mcp_client.rs:32:struct McpServerInner {
+/root/apps/zeroclaw/src/tools/mcp_client.rs:33:    config: McpServerConfig,
+/root/apps/zeroclaw/src/tools/mcp_client.rs:34:    transport: Box<dyn McpTransportConn>,
+/root/apps/zeroclaw/src/tools/mcp_client.rs:36:    tools: Vec<McpToolDef>,
+/root/apps/zeroclaw/src/tools/mcp_client.rs:39:// ── McpServer ──────────────────────────────────────────────────────────────
+/root/apps/zeroclaw/src/tools/mcp_client.rs:41:/// A live connection to one MCP server (any transport).
+/root/apps/zeroclaw/src/tools/mcp_client.rs:43:pub struct McpServer {
+/root/apps/zeroclaw/src/tools/mcp_client.rs:44:    inner: Arc<Mutex<McpServerInner>>,
+/root/apps/zeroclaw/src/tools/mcp_client.rs:47:impl McpServer {
+/root/apps/zeroclaw/src/tools/mcp_client.rs:49:    pub async fn connect(config: McpServerConfig) -> Result<Self> {
+/root/apps/zeroclaw/src/tools/mcp_client.rs:53:                "failed to create transport for MCP server `{}`",
+/root/apps/zeroclaw/src/tools/mcp_client.rs:64:                "protocolVersion": MCP_PROTOCOL_VERSION,
+/root/apps/zeroclaw/src/tools/mcp_client.rs:80:                "MCP server `{}` timed out after {}s waiting for initialize response",
+/root/apps/zeroclaw/src/tools/mcp_client.rs:87:                "MCP server `{}` rejected initialize: {:?}",
+/root/apps/zeroclaw/src/tools/mcp_client.rs:110:                "MCP server `{}` timed out after {}s waiting for tools/list response",
+/root/apps/zeroclaw/src/tools/mcp_client.rs:118:        let tool_list: McpToolsListResult = serde_json::from_value(result)
+/root/apps/zeroclaw/src/tools/mcp_client.rs:123:        let inner = McpServerInner {
+/root/apps/zeroclaw/src/tools/mcp_client.rs:131:            "MCP server `{}` connected — {} tool(s) available",
+/root/apps/zeroclaw/src/tools/mcp_client.rs:142:    pub async fn tools(&self) -> Vec<McpToolDef> {
+/root/apps/zeroclaw/src/tools/mcp_client.rs:180:                "MCP server `{}` timed out after {}s during tool call `{tool_name}`",
+/root/apps/zeroclaw/src/tools/mcp_client.rs:187:                "MCP server `{}` error during tool call `{tool_name}`",
+/root/apps/zeroclaw/src/tools/mcp_client.rs:193:            bail!("MCP tool `{tool_name}` error {}: {}", err.code, err.message);
+/root/apps/zeroclaw/src/tools/mcp_client.rs:199:// ── McpRegistry ───────────────────────────────────────────────────────────
+/root/apps/zeroclaw/src/tools/mcp_client.rs:201:/// Registry of all connected MCP servers, with a flat tool index.
+/root/apps/zeroclaw/src/tools/mcp_client.rs:202:pub struct McpRegistry {
+/root/apps/zeroclaw/src/tools/mcp_client.rs:203:    servers: Vec<McpServer>,
+/root/apps/zeroclaw/src/tools/mcp_client.rs:208:impl McpRegistry {
+/root/apps/zeroclaw/src/tools/mcp_client.rs:210:    pub async fn connect_all(configs: &[McpServerConfig]) -> Result<Self> {
+/root/apps/zeroclaw/src/tools/mcp_client.rs:215:            match McpServer::connect(config.clone()).await {
+/root/apps/zeroclaw/src/tools/mcp_client.rs:229:                    tracing::error!("Failed to connect to MCP server `{}`: {:#}", config.name, e);
+/root/apps/zeroclaw/src/tools/mcp_client.rs:246:    pub async fn get_tool_def(&self, prefixed_name: &str) -> Option<McpToolDef> {
+/root/apps/zeroclaw/src/tools/mcp_client.rs:265:            .ok_or_else(|| anyhow!("unknown MCP tool `{prefixed_name}`"))?;
+/root/apps/zeroclaw/src/tools/mcp_client.rs:270:            .with_context(|| format!("failed to serialize result of MCP tool `{prefixed_name}`"))
+/root/apps/zeroclaw/src/tools/mcp_client.rs:289:    use crate::config::schema::McpTransport;
+/root/apps/zeroclaw/src/tools/mcp_client.rs:300:        let config = McpServerConfig {
+/root/apps/zeroclaw/src/tools/mcp_client.rs:306:            transport: McpTransport::Stdio,
+/root/apps/zeroclaw/src/tools/mcp_client.rs:310:        let result = McpServer::connect(config).await;
+/root/apps/zeroclaw/src/tools/mcp_client.rs:319:        let configs = vec![McpServerConfig {
+/root/apps/zeroclaw/src/tools/mcp_client.rs:325:            transport: McpTransport::Stdio,
+/root/apps/zeroclaw/src/tools/mcp_client.rs:329:        let registry = McpRegistry::connect_all(&configs)
+/root/apps/zeroclaw/src/tools/mcp_client.rs:338:        let config = McpServerConfig {
+/root/apps/zeroclaw/src/tools/mcp_client.rs:340:            transport: McpTransport::Http,
+/root/apps/zeroclaw/src/tools/mcp_client.rs:349:        let config = McpServerConfig {
+/root/apps/zeroclaw/src/tools/mcp_client.rs:351:            transport: McpTransport::Sse,
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:1://! MCP transport abstraction — supports stdio, SSE, and HTTP transports.
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:12:use crate::config::schema::{McpServerConfig, McpTransport};
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:13:use crate::tools::mcp_protocol::{JsonRpcError, JsonRpcRequest, JsonRpcResponse, INTERNAL_ERROR};
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:21:/// Streamable HTTP Accept header required by MCP HTTP transport.
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:22:const MCP_STREAMABLE_ACCEPT: &str = "application/json, text/event-stream";
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:24:/// Default media type for MCP JSON-RPC request bodies.
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:25:const MCP_JSON_CONTENT_TYPE: &str = "application/json";
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:29:/// Abstract transport for MCP communication.
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:31:pub trait McpTransportConn: Send + Sync {
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:49:    pub fn new(config: &McpServerConfig) -> Result<Self> {
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:58:            .with_context(|| format!("failed to spawn MCP server `{}`", config.name))?;
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:63:            .ok_or_else(|| anyhow!("no stdin on MCP server `{}`", config.name))?;
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:67:            .ok_or_else(|| anyhow!("no stdout on MCP server `{}`", config.name))?;
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:81:            .context("failed to write to MCP server stdin")?;
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:85:            .context("failed to write newline to MCP server stdin")?;
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:95:            .ok_or_else(|| anyhow!("MCP server closed stdout"))?;
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:97:            bail!("MCP response too large: {} bytes", line.len());
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:104:impl McpTransportConn for StdioTransport {
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:110:                jsonrpc: crate::tools::mcp_protocol::JSONRPC_VERSION.to_string(),
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:120:                bail!("timeout waiting for MCP response");
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:124:                .context("timeout waiting for MCP response")??;
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:131:                    "MCP stdio: skipping server notification while waiting for response"
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:155:    pub fn new(config: &McpServerConfig) -> Result<Self> {
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:176:impl McpTransportConn for HttpTransport {
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:191:            req = req.header("Content-Type", MCP_JSON_CONTENT_TYPE);
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:197:            req = req.header("Accept", MCP_STREAMABLE_ACCEPT);
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:203:            .context("HTTP request to MCP server failed")?;
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:206:            bail!("MCP server returned HTTP {}", resp.status());
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:211:                jsonrpc: crate::tools::mcp_protocol::JSONRPC_VERSION.to_string(),
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:229:            .context("timeout waiting for MCP response from streamable HTTP SSE stream")??;
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:231:                .ok_or_else(|| anyhow!("MCP server returned no response in SSE stream"));
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:266:    pub fn new(config: &McpServerConfig) -> Result<Self> {
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:314:            req = req.header("Accept", MCP_STREAMABLE_ACCEPT);
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:317:        let resp = req.send().await.context("SSE GET to MCP server failed")?;
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:325:            return Err(anyhow!("MCP server returned HTTP {}", resp.status()));
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:403:                    jsonrpc: crate::tools::mcp_protocol::JSONRPC_VERSION.to_string(),
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:500:    if event.eq_ignore_ascii_case("endpoint") || event.eq_ignore_ascii_case("mcp-endpoint") {
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:540:            "MCP SSE `{}` received response for unknown id {}",
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:603:        bail!("MCP server returned no response");
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:612:    let mcp_resp: JsonRpcResponse = serde_json::from_str(json_text.as_ref())
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:614:    Ok(mcp_resp)
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:650:            if event.eq_ignore_ascii_case("endpoint") || event.eq_ignore_ascii_case("mcp-endpoint")
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:685:impl McpTransportConn for SseTransport {
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:755:                req = req.header("Content-Type", MCP_JSON_CONTENT_TYPE);
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:761:                req = req.header("Accept", MCP_STREAMABLE_ACCEPT);
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:764:            let resp = req.send().await.context("SSE POST to MCP server failed")?;
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:781:                    jsonrpc: crate::tools::mcp_protocol::JSONRPC_VERSION.to_string(),
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:834:                if let Ok(mcp_resp) = serde_json::from_str::<JsonRpcResponse>(json_str.as_ref()) {
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:835:                    got_direct = Some(mcp_resp);
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:859:                bail!("MCP server returned HTTP {}", status);
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:862:            bail!("MCP request not sent");
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:866:            bail!("MCP server returned no response");
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:886:pub fn create_transport(config: &McpServerConfig) -> Result<Box<dyn McpTransportConn>> {
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:888:        McpTransport::Stdio => Ok(Box::new(StdioTransport::new(config)?)),
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:889:        McpTransport::Http => Ok(Box::new(HttpTransport::new(config)?)),
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:890:        McpTransport::Sse => Ok(Box::new(SseTransport::new(config)?)),
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:902:        let config = McpServerConfig::default();
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:903:        assert_eq!(config.transport, McpTransport::Stdio);
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:908:        let config = McpServerConfig {
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:910:            transport: McpTransport::Http,
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:918:        let config = McpServerConfig {
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:920:            transport: McpTransport::Sse,
+/root/apps/zeroclaw/src/tools/mcp_tool.rs:1://! Wraps a discovered MCP tool as a zeroclaw [`Tool`] so it is dispatched
+/root/apps/zeroclaw/src/tools/mcp_tool.rs:8:use crate::tools::mcp_client::McpRegistry;
+/root/apps/zeroclaw/src/tools/mcp_tool.rs:9:use crate::tools::mcp_protocol::McpToolDef;
+/root/apps/zeroclaw/src/tools/mcp_tool.rs:12:/// A zeroclaw [`Tool`] backed by an MCP server tool.
+/root/apps/zeroclaw/src/tools/mcp_tool.rs:16:pub struct McpToolWrapper {
+/root/apps/zeroclaw/src/tools/mcp_tool.rs:19:    /// Description extracted from the MCP tool definition. Stored as an owned
+/root/apps/zeroclaw/src/tools/mcp_tool.rs:25:    registry: Arc<McpRegistry>,
+/root/apps/zeroclaw/src/tools/mcp_tool.rs:28:impl McpToolWrapper {
+/root/apps/zeroclaw/src/tools/mcp_tool.rs:29:    pub fn new(prefixed_name: String, def: McpToolDef, registry: Arc<McpRegistry>) -> Self {
+/root/apps/zeroclaw/src/tools/mcp_tool.rs:30:        let description = def.description.unwrap_or_else(|| "MCP tool".to_string());
+/root/apps/zeroclaw/src/tools/mcp_tool.rs:41:impl Tool for McpToolWrapper {
+/root/apps/zeroclaw/src/tools/mod.rs:54:pub mod mcp_client;
+/root/apps/zeroclaw/src/tools/mod.rs:55:pub mod mcp_protocol;
+/root/apps/zeroclaw/src/tools/mod.rs:56:pub mod mcp_tool;
+/root/apps/zeroclaw/src/tools/mod.rs:57:pub mod mcp_transport;
+/root/apps/zeroclaw/src/tools/mod.rs:125:pub use mcp_client::McpRegistry;
+/root/apps/zeroclaw/src/tools/mod.rs:126:pub use mcp_tool::McpToolWrapper;
+/root/apps/zeroclaw/src/channels/acp.rs:147:    mcp_servers: Vec<Value>,
+/root/apps/zeroclaw/src/channels/acp.rs:338:            mcp_servers: vec![],
+/root/apps/zeroclaw/src/channels/acp.rs:736:            mcp_servers: vec![],
+/root/apps/zeroclaw/src/channels/acp.rs:740:        assert_eq!(json["mcp_servers"], serde_json::json!([]));
+/root/apps/zeroclaw/src/channels/mod.rs:5457:    // Wire MCP tools into the registry before freezing — non-fatal.
+/root/apps/zeroclaw/src/channels/mod.rs:5458:    if config.mcp.enabled && !config.mcp.servers.is_empty() {
+/root/apps/zeroclaw/src/channels/mod.rs:5460:            "Initializing MCP client — {} server(s) configured",
+/root/apps/zeroclaw/src/channels/mod.rs:5461:            config.mcp.servers.len()
+/root/apps/zeroclaw/src/channels/mod.rs:5463:        match crate::tools::McpRegistry::connect_all(&config.mcp.servers).await {
+/root/apps/zeroclaw/src/channels/mod.rs:5470:                        let wrapper = crate::tools::McpToolWrapper::new(
+/root/apps/zeroclaw/src/channels/mod.rs:5480:                    "MCP: {} tool(s) registered from {} server(s)",
+/root/apps/zeroclaw/src/channels/mod.rs:5487:                tracing::error!("MCP registry failed to initialize: {e:#}");
+/root/apps/zeroclaw/src/config/schema.rs:381:    /// External MCP server connections (`[mcp]`).
+/root/apps/zeroclaw/src/config/schema.rs:382:    #[serde(default, alias = "mcpServers")]
+/root/apps/zeroclaw/src/config/schema.rs:383:    pub mcp: McpConfig,
+/root/apps/zeroclaw/src/config/schema.rs:692:// ── MCP ─────────────────────────────────────────────────────────
+/root/apps/zeroclaw/src/config/schema.rs:694:/// Transport type for MCP server connections.
+/root/apps/zeroclaw/src/config/schema.rs:697:pub enum McpTransport {
+/root/apps/zeroclaw/src/config/schema.rs:707:/// Configuration for a single external MCP server.
+/root/apps/zeroclaw/src/config/schema.rs:709:pub struct McpServerConfig {
+/root/apps/zeroclaw/src/config/schema.rs:714:    pub transport: McpTransport,
+/root/apps/zeroclaw/src/config/schema.rs:735:/// External MCP client configuration (`[mcp]` section).
+/root/apps/zeroclaw/src/config/schema.rs:737:pub struct McpConfig {
+/root/apps/zeroclaw/src/config/schema.rs:738:    /// Enable MCP tool loading.
+/root/apps/zeroclaw/src/config/schema.rs:741:    /// Configured MCP servers.
+/root/apps/zeroclaw/src/config/schema.rs:742:    #[serde(default, alias = "mcpServers")]
+/root/apps/zeroclaw/src/config/schema.rs:743:    pub servers: Vec<McpServerConfig>,
+/root/apps/zeroclaw/src/config/schema.rs:6477:            mcp: McpConfig::default(),
+/root/apps/zeroclaw/src/config/schema.rs:7354:const MCP_MAX_TOOL_TIMEOUT_SECS: u64 = 600;
+/root/apps/zeroclaw/src/config/schema.rs:7356:fn validate_mcp_config(config: &McpConfig) -> Result<()> {
+/root/apps/zeroclaw/src/config/schema.rs:7361:            anyhow::bail!("mcp.servers[{i}].name must not be empty");
+/root/apps/zeroclaw/src/config/schema.rs:7364:            anyhow::bail!("mcp.servers contains duplicate name: {name}");
+/root/apps/zeroclaw/src/config/schema.rs:7369:                anyhow::bail!("mcp.servers[{i}].tool_timeout_secs must be greater than 0");
+/root/apps/zeroclaw/src/config/schema.rs:7371:            if timeout > MCP_MAX_TOOL_TIMEOUT_SECS {
+/root/apps/zeroclaw/src/config/schema.rs:7373:                    "mcp.servers[{i}].tool_timeout_secs exceeds max {MCP_MAX_TOOL_TIMEOUT_SECS}"
+/root/apps/zeroclaw/src/config/schema.rs:7379:            McpTransport::Stdio => {
+/root/apps/zeroclaw/src/config/schema.rs:7382:                        "mcp.servers[{i}] with transport=stdio requires non-empty command"
+/root/apps/zeroclaw/src/config/schema.rs:7386:            McpTransport::Http | McpTransport::Sse => {
+/root/apps/zeroclaw/src/config/schema.rs:7394:                            "mcp.servers[{i}] with transport={} requires url",
+/root/apps/zeroclaw/src/config/schema.rs:7396:                                McpTransport::Http => "http",
+/root/apps/zeroclaw/src/config/schema.rs:7397:                                McpTransport::Sse => "sse",
+/root/apps/zeroclaw/src/config/schema.rs:7398:                                McpTransport::Stdio => "stdio",
+/root/apps/zeroclaw/src/config/schema.rs:7403:                    .with_context(|| format!("mcp.servers[{i}].url is not a valid URL"))?;
+/root/apps/zeroclaw/src/config/schema.rs:7405:                    anyhow::bail!("mcp.servers[{i}].url must use http/https");
+/root/apps/zeroclaw/src/config/schema.rs:8525:        // MCP
+/root/apps/zeroclaw/src/config/schema.rs:8526:        if self.mcp.enabled {
+/root/apps/zeroclaw/src/config/schema.rs:8527:            validate_mcp_config(&self.mcp)?;
+/root/apps/zeroclaw/src/config/schema.rs:10133:            mcp: McpConfig::default(),
+/root/apps/zeroclaw/src/config/schema.rs:10508:            mcp: McpConfig::default(),
+/root/apps/zeroclaw/src/bin/mcp_smoke.rs:4:use zeroclaw::config::schema::McpServerConfig;
+/root/apps/zeroclaw/src/bin/mcp_smoke.rs:7:struct FileMcp {
+/root/apps/zeroclaw/src/bin/mcp_smoke.rs:11:    servers: Vec<McpServerConfig>,
+/root/apps/zeroclaw/src/bin/mcp_smoke.rs:17:    mcp: FileMcp,
+/root/apps/zeroclaw/src/bin/mcp_smoke.rs:30:                .position(|line| line.trim() == "[mcp]")
+/root/apps/zeroclaw/src/bin/mcp_smoke.rs:34:            (root.mcp.enabled, root.mcp.servers)
+/root/apps/zeroclaw/src/bin/mcp_smoke.rs:38:            (config.mcp.enabled, config.mcp.servers)
+/root/apps/zeroclaw/src/bin/mcp_smoke.rs:43:        bail!("MCP is disabled or no servers configured");
+/root/apps/zeroclaw/src/bin/mcp_smoke.rs:46:    let registry = zeroclaw::tools::McpRegistry::connect_all(&servers).await?;
+
+=== 7. grep servers/transport (stdio|http|sse) ===
+/root/apps/zeroclaw/src/tools/mcp_client.rs:3://! Supports multiple transports: stdio (spawn local process), HTTP, and SSE.
+/root/apps/zeroclaw/src/tools/model_routing_config.rs:1140:                    "description": "Optional route transport override for upsert_scenario (auto, websocket, sse)"
+/root/apps/zeroclaw/src/tools/model_routing_config.rs:1535:            .contains("'transport' must be one of: auto, websocket, sse"));
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:1://! MCP transport abstraction — supports stdio, SSE, and HTTP transports.
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:901:    fn test_transport_default_is_stdio() {
+/root/apps/zeroclaw/src/config/schema.rs:7382:                        "mcp.servers[{i}] with transport=stdio requires non-empty command"
+/root/apps/zeroclaw/src/config/schema.rs:7394:                            "mcp.servers[{i}] with transport={} requires url",
+/root/apps/zeroclaw/src/config/schema.rs:8397:                anyhow::bail!("model_routes[{i}].transport must be one of: auto, websocket, sse");
+/root/apps/zeroclaw/src/config/schema.rs:8430:            anyhow::bail!("provider.transport must be one of: auto, websocket, sse");
+/root/apps/zeroclaw/src/config/schema.rs:12278:            .contains("provider.transport must be one of: auto, websocket, sse"));
+/root/apps/zeroclaw/src/config/schema.rs:12298:            .contains("model_routes[0].transport must be one of: auto, websocket, sse"));
+/root/apps/zeroclaw/src/config/schema.rs:13199:        assert_eq!(config.provider.transport.as_deref(), Some("sse"));
+/root/apps/zeroclaw/src/config/schema.rs:13208:        config.provider.transport = Some("sse".to_string());
+/root/apps/zeroclaw/src/config/schema.rs:13213:        assert_eq!(config.provider.transport.as_deref(), Some("sse"));
+/root/apps/zeroclaw/src/providers/openai_codex.rs:286:            "Invalid OpenAI Codex transport override '{value}' from {source}; expected one of: auto, websocket, sse"
+/root/apps/zeroclaw/src/providers/openai_codex.rs:1266:        let _transport_guard = EnvGuard::set(CODEX_TRANSPORT_ENV, Some("sse"));
+
+=== 8. grep token_env|headers|Authorization|Accept ===
+/root/apps/zeroclaw/tests/config_schema.rs:81:        !gw.trust_forwarded_headers,
+/root/apps/zeroclaw/tests/config_schema.rs:82:        "forwarded headers should be untrusted by default"
+/root/apps/zeroclaw/src/skillforge/scout.rs:79:        let mut headers = reqwest::header::HeaderMap::new();
+/root/apps/zeroclaw/src/skillforge/scout.rs:80:        headers.insert(
+/root/apps/zeroclaw/src/skillforge/scout.rs:84:        headers.insert(
+/root/apps/zeroclaw/src/skillforge/scout.rs:90:                headers.insert(reqwest::header::AUTHORIZATION, val);
+/root/apps/zeroclaw/src/skillforge/scout.rs:95:            .default_headers(headers)
+/root/apps/zeroclaw/src/onboard/wizard.rs:1702:            .header("Authorization", format!("Bearer {api_key}"))
+/root/apps/zeroclaw/src/onboard/wizard.rs:3508:            .default("Authorization".to_string())
+/root/apps/zeroclaw/src/onboard/wizard.rs:3720:                "Use tool arg `credential_profile` (for example `github`) instead of raw Authorization headers.",
+/root/apps/zeroclaw/src/onboard/wizard.rs:4585:                        .header("Authorization", format!("Bot {token_clone}"))
+/root/apps/zeroclaw/src/onboard/wizard.rs:4868:                        .header("Authorization", format!("Bearer {access_token_clone}"))
+/root/apps/zeroclaw/src/onboard/wizard.rs:5171:                            "Authorization",
+/root/apps/zeroclaw/src/onboard/wizard.rs:5258:                            "Authorization",
+/root/apps/zeroclaw/src/onboard/wizard.rs:5493:                    "3. Keep webhook_secret aligned with Nextcloud signature headers if enabled.",
+/root/apps/zeroclaw/src/tools/mcp_client.rs:308:            headers: std::collections::HashMap::default(),
+/root/apps/zeroclaw/src/tools/mcp_client.rs:327:            headers: std::collections::HashMap::default(),
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:151:    headers: std::collections::HashMap<String, String>,
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:170:            headers: config.headers.clone(),
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:181:            .headers
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:185:            .headers
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:193:        for (key, value) in &self.headers {
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:219:            .headers()
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:257:    headers: std::collections::HashMap<String, String>,
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:281:            headers: config.headers.clone(),
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:302:            .headers
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:310:        for (key, value) in &self.headers {
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:328:            .headers()
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:742:                .headers
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:746:                .headers
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:757:            for (key, value) in &self.headers {
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:790:                .headers()
+/root/apps/zeroclaw/src/tools/http_request.rs:78:    fn parse_headers(&self, headers: &serde_json::Value) -> Vec<(String, String)> {
+/root/apps/zeroclaw/src/tools/http_request.rs:80:        if let Some(obj) = headers.as_object() {
+/root/apps/zeroclaw/src/tools/http_request.rs:90:    fn redact_headers_for_display(headers: &[(String, String)]) -> Vec<(String, String)> {
+/root/apps/zeroclaw/src/tools/http_request.rs:91:        headers
+/root/apps/zeroclaw/src/tools/http_request.rs:176:        explicit_headers: &[(String, String)],
+/root/apps/zeroclaw/src/tools/http_request.rs:177:        injected_headers: &[(String, String)],
+/root/apps/zeroclaw/src/tools/http_request.rs:179:        explicit_headers.iter().any(|(explicit_key, _)| {
+/root/apps/zeroclaw/src/tools/http_request.rs:180:            injected_headers
+/root/apps/zeroclaw/src/tools/http_request.rs:202:        headers: Vec<(String, String)>,
+/root/apps/zeroclaw/src/tools/http_request.rs:221:        for (key, value) in headers {
+/root/apps/zeroclaw/src/tools/http_request.rs:270:                "headers": {
+/root/apps/zeroclaw/src/tools/http_request.rs:272:                    "description": "Optional HTTP headers as key-value pairs (e.g., {\"Authorization\": \"Bearer token\", \"Content-Type\": \"application/json\"})",
+/root/apps/zeroclaw/src/tools/http_request.rs:295:        let headers_val = args.get("headers").cloned().unwrap_or(json!({}));
+/root/apps/zeroclaw/src/tools/http_request.rs:349:        let mut request_headers = self.parse_headers(&headers_val);
+/root/apps/zeroclaw/src/tools/http_request.rs:353:                Ok((injected_headers, profile_sensitive_values)) => {
+/root/apps/zeroclaw/src/tools/http_request.rs:354:                    if Self::has_header_name_conflict(&request_headers, &injected_headers) {
+/root/apps/zeroclaw/src/tools/http_request.rs:355:                        let names = injected_headers
+/root/apps/zeroclaw/src/tools/http_request.rs:364:                                "credential_profile '{profile_name}' conflicts with explicit headers ({names}); remove duplicate header keys from args.headers"
+/root/apps/zeroclaw/src/tools/http_request.rs:368:                    request_headers.extend(injected_headers);
+/root/apps/zeroclaw/src/tools/http_request.rs:382:            .execute_request(&url, method, request_headers, body)
+/root/apps/zeroclaw/src/tools/http_request.rs:389:                // Get response headers (redact sensitive ones)
+/root/apps/zeroclaw/src/tools/http_request.rs:390:                let response_headers = response.headers().iter();
+/root/apps/zeroclaw/src/tools/http_request.rs:391:                let headers_text = response_headers
+/root/apps/zeroclaw/src/tools/http_request.rs:408:                let headers_text = Self::redact_sensitive_values(&headers_text, &sensitive_values);
+/root/apps/zeroclaw/src/tools/http_request.rs:422:                    headers_text,
+/root/apps/zeroclaw/src/tools/http_request.rs:768:    fn parse_headers_preserves_original_values() {
+/root/apps/zeroclaw/src/tools/http_request.rs:770:        let headers = json!({
+/root/apps/zeroclaw/src/tools/http_request.rs:771:            "Authorization": "Bearer secret",
+/root/apps/zeroclaw/src/tools/http_request.rs:775:        let parsed = tool.parse_headers(&headers);
+/root/apps/zeroclaw/src/tools/http_request.rs:779:            .any(|(k, v)| k == "Authorization" && v == "Bearer secret"));
+/root/apps/zeroclaw/src/tools/http_request.rs:789:    fn redact_headers_for_display_redacts_sensitive() {
+/root/apps/zeroclaw/src/tools/http_request.rs:790:        let headers = vec![
+/root/apps/zeroclaw/src/tools/http_request.rs:791:            ("Authorization".into(), "Bearer secret".into()),
+/root/apps/zeroclaw/src/tools/http_request.rs:796:        let redacted = HttpRequestTool::redact_headers_for_display(&headers);
+/root/apps/zeroclaw/src/tools/http_request.rs:800:            .any(|(k, v)| k == "Authorization" && v == "***REDACTED***"));
+/root/apps/zeroclaw/src/tools/http_request.rs:813:    fn redact_headers_does_not_alter_original() {
+/root/apps/zeroclaw/src/tools/http_request.rs:814:        let headers = vec![("Authorization".into(), "Bearer real-token".into())];
+/root/apps/zeroclaw/src/tools/http_request.rs:815:        let _ = HttpRequestTool::redact_headers_for_display(&headers);
+/root/apps/zeroclaw/src/tools/http_request.rs:816:        assert_eq!(headers[0].1, "Bearer real-token");
+/root/apps/zeroclaw/src/tools/http_request.rs:828:                header_name: "Authorization".to_string(),
+/root/apps/zeroclaw/src/tools/http_request.rs:844:        let (headers, sensitive_values) = tool
+/root/apps/zeroclaw/src/tools/http_request.rs:848:        assert_eq!(headers.len(), 1);
+/root/apps/zeroclaw/src/tools/http_request.rs:849:        assert_eq!(headers[0].0, "Authorization");
+/root/apps/zeroclaw/src/tools/http_request.rs:850:        assert_eq!(headers[0].1, format!("Bearer {test_secret}"));
+/root/apps/zeroclaw/src/tools/http_request.rs:863:                header_name: "Authorization".to_string(),
+/root/apps/zeroclaw/src/tools/http_request.rs:889:        let injected = vec![("Authorization".to_string(), "Bearer two".to_string())];
+/root/apps/zeroclaw/src/tools/http_request.rs:897:        let text = "Authorization: Bearer super-secret-token\nbody=super-secret-token";
+/root/apps/zeroclaw/src/tools/web_fetch.rs:211:                .headers()
+/root/apps/zeroclaw/src/tools/web_fetch.rs:237:            .headers()
+/root/apps/zeroclaw/src/channels/slack.rs:664:    fn parse_retry_after_secs(headers: &HeaderMap) -> Option<u64> {
+/root/apps/zeroclaw/src/channels/slack.rs:665:        let value = headers
+/root/apps/zeroclaw/src/channels/slack.rs:739:            let headers = resp.headers().clone();
+/root/apps/zeroclaw/src/channels/slack.rs:764:                let retry_after_secs = Self::parse_retry_after_secs(&headers)
+/root/apps/zeroclaw/src/channels/slack.rs:1414:        let mut headers = HeaderMap::new();
+/root/apps/zeroclaw/src/channels/slack.rs:1415:        headers.insert(reqwest::header::RETRY_AFTER, "45".parse().unwrap());
+/root/apps/zeroclaw/src/channels/slack.rs:1416:        assert_eq!(SlackChannel::parse_retry_after_secs(&headers), Some(45));
+/root/apps/zeroclaw/src/channels/discord.rs:379:        .header("Authorization", format!("Bot {bot_token}"))
+/root/apps/zeroclaw/src/channels/discord.rs:428:        .header("Authorization", format!("Bot {bot_token}"))
+/root/apps/zeroclaw/src/channels/discord.rs:807:            .header("Authorization", format!("Bot {}", self.bot_token))
+/root/apps/zeroclaw/src/channels/discord.rs:1147:            .header("Authorization", format!("Bot {}", self.bot_token))
+/root/apps/zeroclaw/src/channels/discord.rs:1168:            .header("Authorization", format!("Bot {}", self.bot_token))
+/root/apps/zeroclaw/src/channels/discord.rs:1187:                    .header("Authorization", format!("Bot {token}"))
+/root/apps/zeroclaw/src/channels/discord.rs:1219:            .header("Authorization", format!("Bot {}", self.bot_token))
+/root/apps/zeroclaw/src/channels/discord.rs:1248:            .header("Authorization", format!("Bot {}", self.bot_token))
+/root/apps/zeroclaw/src/channels/clawdtalk.rs:111:            .header("Authorization", format!("Bearer {}", self.api_key))
+/root/apps/zeroclaw/src/channels/clawdtalk.rs:148:            .header("Authorization", format!("Bearer {}", self.api_key))
+/root/apps/zeroclaw/src/channels/clawdtalk.rs:171:            .header("Authorization", format!("Bearer {}", self.api_key))
+/root/apps/zeroclaw/src/channels/clawdtalk.rs:206:            .header("Authorization", format!("Bearer {}", self.api_key))
+
+=== 9. grep requires non-empty command ===
+/root/apps/zeroclaw/src/tools/screenshot.rs:150:        if commands.is_empty() {
+/root/apps/zeroclaw/src/tools/screenshot.rs:395:        assert!(!commands.is_empty());
+/root/apps/zeroclaw/src/tools/screenshot.rs:396:        assert!(commands.iter().all(|cmd| !cmd.is_empty()));
+/root/apps/zeroclaw/src/tools/screenshot.rs:430:        assert!(!commands.is_empty());
+/root/apps/zeroclaw/src/tools/cron_add.rs:174:                    Some(command) if !command.trim().is_empty() => command,
+/root/apps/zeroclaw/src/tools/mcp_client.rs:3://! Supports multiple transports: stdio (spawn local process), HTTP, and SSE.
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:1://! MCP transport abstraction — supports stdio, SSE, and HTTP transports.
+/root/apps/zeroclaw/src/tools/mcp_transport.rs:901:    fn test_transport_default_is_stdio() {
+/root/apps/zeroclaw/src/tools/browser.rs:421:        if agent_browser_command.is_empty() {
+/root/apps/zeroclaw/src/tools/browser.rs:422:            anyhow::bail!("browser.agent_browser_command cannot be empty");
+/root/apps/zeroclaw/src/tools/browser.rs:540:        if command.is_empty() {
+/root/apps/zeroclaw/src/tools/browser.rs:541:            anyhow::bail!("browser.agent_browser_command cannot be empty");
+/root/apps/zeroclaw/src/channels/telegram.rs:4115:    fn parse_approval_callback_command_trims_and_rejects_empty_ids() {
+/root/apps/zeroclaw/src/hardware/protocol.rs:96:    fn zc_command_simple_has_empty_params() {
+/root/apps/zeroclaw/src/cron/mod.rs:49:                if !job.command.is_empty() {
+/root/apps/zeroclaw/src/config/schema.rs:7380:                if server.command.trim().is_empty() {
+/root/apps/zeroclaw/src/config/schema.rs:7382:                        "mcp.servers[{i}] with transport=stdio requires non-empty command"
+/root/apps/zeroclaw/src/config/schema.rs:7898:            if command.is_empty() {
+/root/apps/zeroclaw/src/config/schema.rs:7899:                anyhow::bail!("autonomy.command_context_rules[{i}].command must not be empty");
+/root/apps/zeroclaw/src/config/schema.rs:7914:                        "autonomy.command_context_rules[{i}].allowed_domains[{j}] must not be empty"
+/root/apps/zeroclaw/src/config/schema.rs:7928:                        "autonomy.command_context_rules[{i}].allowed_path_prefixes[{j}] must not be empty"
+/root/apps/zeroclaw/src/config/schema.rs:7941:                        "autonomy.command_context_rules[{i}].denied_path_prefixes[{j}] must not be empty"
+/root/apps/zeroclaw/src/config/schema.rs:9755:        assert!(a.command_context_rules.is_empty());
+/root/apps/zeroclaw/src/config/schema.rs:9789:            parsed.command_context_rules.is_empty(),
+/root/apps/zeroclaw/src/config/schema.rs:9790:            "Missing command_context_rules must default to empty"
+/root/apps/zeroclaw/src/skills/audit.rs:383:                && command.is_some_and(|value| value.trim().is_empty())
+/root/apps/zeroclaw/src/security/policy.rs:947:            return Err("command is empty after parsing".into());
+/root/apps/zeroclaw/src/security/policy.rs:1499:        let context_rules = if self.command_context_rules.is_empty() {
+/root/apps/zeroclaw/src/security/policy.rs:2109:        assert!(!p.allowed_commands.is_empty());
+/root/apps/zeroclaw/src/tunnel/custom.rs:52:            bail!("Custom tunnel start_command is empty");
+/root/apps/zeroclaw/src/tunnel/custom.rs:160:            .contains("start_command is empty"));
+
+=== 10. files containing mcp or servers ===
+/root/apps/zeroclaw/src/observability/traits.rs
+/root/apps/zeroclaw/src/observability/multi.rs
+/root/apps/zeroclaw/src/onboard/wizard.rs
+/root/apps/zeroclaw/src/tools/mcp_protocol.rs
+/root/apps/zeroclaw/src/tools/mcp_client.rs
+/root/apps/zeroclaw/src/tools/mcp_transport.rs
+/root/apps/zeroclaw/src/tools/mcp_tool.rs
+/root/apps/zeroclaw/src/tools/mod.rs
+/root/apps/zeroclaw/src/channels/acp.rs
+/root/apps/zeroclaw/src/channels/telegram.rs
+/root/apps/zeroclaw/src/channels/whatsapp_web.rs
+/root/apps/zeroclaw/src/channels/irc.rs
+/root/apps/zeroclaw/src/channels/mod.rs
+/root/apps/zeroclaw/src/config/schema.rs
+/root/apps/zeroclaw/src/bin/mcp_smoke.rs
+
+=== DONE. Review output: if any line contains a token or Bearer value, redact before sharing. ===
