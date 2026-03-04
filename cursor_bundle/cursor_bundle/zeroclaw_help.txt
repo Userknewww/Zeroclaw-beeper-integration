@@ -1,0 +1,34 @@
+The fastest, smallest AI assistant.
+
+Usage: zeroclaw [OPTIONS] <COMMAND>
+
+Commands:
+  onboard          Initialize your workspace and configuration
+  agent            Start the AI agent loop
+  gateway          Start the gateway server (webhooks, websockets)
+  daemon           Start long-running autonomous runtime (gateway + channels + heartbeat + scheduler)
+  service          Manage OS service lifecycle (launchd/systemd user service)
+  doctor           Run diagnostics for daemon/scheduler/channel freshness
+  status           Show system status (full details)
+  update           Self-update ZeroClaw to the latest version
+  estop            Engage, inspect, and resume emergency-stop states
+  cron             Configure and manage scheduled tasks
+  models           Manage provider model catalogs
+  providers        List supported AI providers
+  providers-quota  Show provider quota and rate limit status
+  channel          Manage channels (telegram, discord, slack, github)
+  integrations     Browse 50+ integrations
+  skill            Manage skills (user-defined capabilities)
+  migrate          Migrate data from other agent runtimes
+  auth             Manage provider subscription authentication profiles
+  hardware         Discover and introspect USB hardware
+  peripheral       Manage hardware peripherals (STM32, RPi GPIO, etc.)
+  memory           Manage agent memory (list, get, stats, clear)
+  config           Manage configuration
+  completions      Generate shell completion script to stdout
+  help             Print this message or the help of the given subcommand(s)
+
+Options:
+      --config-dir <CONFIG_DIR>  
+  -h, --help                     Print help
+  -V, --version                  Print version

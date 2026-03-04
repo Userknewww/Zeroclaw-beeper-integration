@@ -1,0 +1,25 @@
+Start the long-running autonomous daemon.
+
+Launches the full ZeroClaw runtime: gateway server, all configured channels (Telegram, Discord, Slack, etc.), heartbeat monitor, and the cron scheduler. This is the recommended way to run ZeroClaw in production or as an always-on assistant.
+
+Use 'zeroclaw service install' to register the daemon as an OS service (systemd/launchd) for auto-start on boot.
+
+Examples:
+  zeroclaw daemon                   # use config defaults
+  zeroclaw daemon -p 9090           # gateway on port 9090
+  zeroclaw daemon --host 127.0.0.1  # localhost only
+
+Usage: zeroclaw daemon [OPTIONS]
+
+Options:
+      --config-dir <CONFIG_DIR>
+          
+
+  -p, --port <PORT>
+          Port to listen on (use 0 for random available port); defaults to config gateway.port
+
+      --host <HOST>
+          Host to bind to; defaults to config gateway.host
+
+  -h, --help
+          Print help (see a summary with '-h')
